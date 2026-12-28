@@ -1,0 +1,2 @@
+# The app itself needs only Python. This is the PostgreSQL driver, used when DATABASE_URL is set.
+psycopg[binary]==3.3.11

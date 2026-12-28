@@ -1,0 +1,15 @@
+# Your personal settings
+.env
+.env.*
+!.env.sample
+*.env
+
+# The app's local log and Python leftovers
+app/data/
+__pycache__/
+
+# Local progress and scratch
+.quest/
+out/*
+!out/.gitkeep
+admin/out/

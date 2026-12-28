@@ -1,0 +1,17 @@
+FROM python:3.14-slim
+WORKDIR /app
+
+# Dependencies first: they change rarely, so this layer usually comes from the cache.
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# A user with no special powers, and one folder it may write to.
+RUN useradd --no-create-home sailor && mkdir /data && chown sailor /data
+
+# The code last: it changes all the time.
+COPY . .
+
+USER sailor
+ENV HOST=0.0.0.0 DATA_DIR=/data
+EXPOSE 8000
+CMD ["python", "app.py"]
