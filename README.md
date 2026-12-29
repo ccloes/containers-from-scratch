@@ -39,12 +39,29 @@ flowchart LR
 
 ---
 
-## Step 0: Install prerequisites (before the session!)
+## Step 0: Open the lab (before the session!)
 
-You need **git**, **make**, **curl** and **Docker** with Buildx and Compose. The downloads are large, so please do Step 0 and Step 1 at home.
+The easiest way is the **dev container**: every tool this lab needs, the same on macOS, Windows and Linux. The downloads are large, so please do Step 0 and Step 1 at home.
 
-<details><summary><b>🍎 macOS</b></summary>
+1. Install three things:
+   * **Docker**: [Docker Desktop](https://docs.docker.com/get-started/get-docker/), or on Linux [Docker Engine](https://docs.docker.com/engine/install/) with Compose
+   * [**VS Code**](https://code.visualstudio.com/) with the [**Dev Containers** extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+   * **git**
+2. Get the code: `git clone https://github.com/ccloes/containers-from-scratch` (or on the repo page **Code → Download ZIP**)
+3. Open the folder in VS Code and choose **Reopen in Container**. (No question? Press `F1` and type *Reopen in Container*.)
+4. The first start takes a few minutes. It ends with `✅ Docker ...`. Then open a terminal in VS Code: that's where you type everything from here on.
 
+The dev container has **its own Docker inside**. Nothing you do in this lab touches other containers on your laptop, and `docker ps` starts out empty. Pages on `localhost:8000` still open in your normal browser, because VS Code forwards the ports.
+
+**Can't install Docker?** On the repo page choose **Code → Codespaces**. That opens the same dev container in your browser, on GitHub's machines (your GitHub account has a limited free allowance).
+
+> 💼 **On a work laptop?** Docker Desktop is free for personal use and education, but larger companies need a paid plan for commercial use. Check [the license](https://docs.docker.com/subscription/desktop-license/), or use Colima (macOS) or Docker Engine (Linux and WSL2), which don't have that condition.
+
+<details><summary><b>🔧 Rather work directly on your own machine?</b></summary>
+
+You need **git**, **make**, **curl** and **Docker** with Buildx and Compose. `make prereqs` helps you install them.
+
+**macOS**
 ```bash
 xcode-select --install              # gives you git + make
 # Install Homebrew from https://brew.sh, then:
@@ -53,39 +70,25 @@ make prereqs                        # shows you two ways to get Docker. Pick one
 ```
 * `make prereqs WITH=desktop`: **Docker Desktop**, an app with a window. Open it once after installing.
 * `make prereqs WITH=colima`: **Colima**, free and open source, command line only. After a reboot, run `colima start`.
-</details>
 
-<details><summary><b>🪟 Windows</b></summary>
+**Windows**
 
 Use WSL2 (a real Ubuntu inside Windows). In PowerShell **as Administrator**:
 ```powershell
 wsl --install -d Ubuntu     # reboot when asked, then open "Ubuntu" from the Start menu
 ```
-Then inside Ubuntu:
-```bash
-sudo apt-get update && sudo apt-get install -y git make
-git clone https://github.com/ccloes/containers-from-scratch && cd containers-from-scratch
-make prereqs                # installs Docker Engine inside Ubuntu
-```
-Close Ubuntu, run `wsl --shutdown` in PowerShell, and open Ubuntu again.
+Then inside Ubuntu, follow the Linux steps. Afterwards close Ubuntu, run `wsl --shutdown` in PowerShell, and open Ubuntu again.
 
 Already have Docker Desktop? Turn on **Settings → Resources → WSL integration** for Ubuntu instead, and skip `make prereqs`.
-</details>
 
-<details><summary><b>🐧 Linux</b></summary>
-
+**Linux**
 ```bash
-sudo apt-get install -y git make
+sudo apt-get update && sudo apt-get install -y git make
 git clone https://github.com/ccloes/containers-from-scratch && cd containers-from-scratch
 make prereqs                # Ubuntu. On other distros it points you to Docker's own guide
 ```
 Log out and back in afterwards.
 </details>
-
-> 💼 **On a work laptop?** Docker Desktop is free for personal use and education, but larger companies need a paid plan for commercial use. Check [the license](https://docs.docker.com/subscription/desktop-license/), or use Colima (macOS) or Docker Engine (Linux and WSL2), which don't have that condition.
-
-No `git clone` access? On the repo page choose **Code → Download ZIP**.
-Can't install Docker at all? Open the repo in **GitHub Codespaces** (**Code → Codespaces**), which brings its own Docker.
 
 ## Step 1: Clock in
 
@@ -115,12 +118,16 @@ When you see 🔮 **Predict first**, say your guess out loud before you run the 
 make clean        # removes this lab's containers, volumes and images, by name. Asks first
 ```
 
-It leaves the base images, your `Dockerfile` and your `compose.yaml`. It prints the command that removes the base images too. Nothing in this lab runs in the cloud, so nothing costs money if you forget.
+Using the dev container? Close VS Code's window first if you want everything gone, then on your laptop run `docker compose -f .devcontainer/compose.yaml down -v` in this folder. That removes the lab's own Docker with everything in it, so you can skip `make clean`.
+
+`make clean` leaves the base images, your `Dockerfile` and your `compose.yaml`. It prints the command that removes the base images too. Nothing in this lab runs in the cloud, so nothing costs money if you forget.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
+| The dev container doesn't start | Is Docker running on your laptop? Then `F1` → *Dev Containers: Rebuild Container*. Company laptops sometimes forbid *privileged* containers, which this one needs: use Codespaces, or work directly on your machine |
+| In the dev container, `docker images` doesn't show what's on your laptop | That's on purpose: the lab has its own Docker. Run `make images` in the VS Code terminal |
 | `permission denied while trying to connect to the Docker daemon` | Log out and back in after `make prereqs` (WSL: `wsl --shutdown` in PowerShell). Still there? `sudo usermod -aG docker $USER`, then again |
 | `Cannot connect to the Docker daemon` / `failed to connect to the docker API` | The engine isn't running. Open Docker Desktop, or `colima start`, or `sudo systemctl start docker` |
 | `port is already allocated` / `address already in use` | Something uses that port, often your previous quest. `docker ps`, then `docker rm -f <name>`. Or choose another laptop port: `-p 9000:8000` |
@@ -139,6 +146,7 @@ See [`docs/INSTRUCTOR.md`](docs/INSTRUCTOR.md). The short version: `cd admin && 
 ## Layout
 
 ```
+.devcontainer/        the dev container: your tools, and a Docker of its own
 app/                  the ship's status board: a small Python web app (you add the Dockerfile)
 quests/               the quests, one page each
 scripts/              setup, checks, badges, cleanup

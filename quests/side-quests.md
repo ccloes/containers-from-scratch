@@ -13,7 +13,7 @@ docker build --platform linux/amd64 -t board:ec2 app
 docker save board:ec2 | gzip > out/board-ec2.tar.gz
 ```
 
-Copy `out/board-ec2.tar.gz` to the server with `scp` (`make info-tf` in the EC2 lab shows its address, and the key is in that repo's `.keys/`). Then, on the server:
+From a terminal on your own laptop (not the dev container), copy `out/board-ec2.tar.gz` to the server with `scp` (`make info-tf` in the EC2 lab shows its address, and the key is in that repo's `.keys/`). Then, on the server:
 
 ```bash
 sudo dnf install -y docker && sudo systemctl start docker
@@ -38,7 +38,7 @@ Mount your code over the copy in the image with a **bind mount**: `-v "$PWD/app:
 
 ## 🧱 Build a container without Docker
 
-On a Linux machine or in WSL2:
+On a Linux machine or in WSL2 (the dev container isn't allowed to do this):
 
 ```bash
 sudo unshare --pid --fork --mount-proc bash

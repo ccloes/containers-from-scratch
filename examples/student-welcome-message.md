@@ -13,8 +13,8 @@ In our session on `<date>` you'll pack a small web app into a container, connect
 **Before the session (about 30 minutes, mostly downloads)**
 
 1. Get the code: `git clone https://github.com/ccloes/containers-from-scratch`, then `cd containers-from-scratch`.
-2. Install Docker: follow *Step 0* in the README for your system. On a work laptop, read the note about Docker Desktop's license first.
-3. Run `make setup`, then `make images`, then `make check`. You should see ✅ and no ⚠️.
+2. Install Docker and VS Code, and open the folder in the dev container: follow *Step 0* in the README. On a work laptop, read the note about Docker Desktop's license first.
+3. In the VS Code terminal, run `make setup`, then `make images`, then `make check`. You should see ✅ and no ⚠️.
 
 Please do this at home, not on the session's Wi-Fi: the downloads are large, and Docker limits how much one network can download at once.
 

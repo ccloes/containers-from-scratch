@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
 # Checks Docker, Compose and Buildx work, and that your settings are in place.
+#   check.sh --tools   only the tools (the dev container runs this when it is created)
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 command -v curl >/dev/null 2>&1 || die "curl is not installed. Run: make prereqs"
 require_docker
 command docker buildx version >/dev/null 2>&1 || die "Docker is missing its build tool (buildx). Run: make prereqs"
 command docker compose version >/dev/null 2>&1 || die "Docker is missing Compose v2 ('docker compose', with a space). Run: make prereqs"
+docker_version="Docker $(command docker version -f '{{.Server.Version}}') on $(command docker version -f '{{.Server.Os}}/{{.Server.Arch}}'), Compose $(command docker compose version --short)"
+if [ "${1:-}" = --tools ]; then
+  command -v make >/dev/null 2>&1 || die "make is not installed"
+  say "✅ $docker_version"
+  say "➡️  Next: make setup"
+  exit 0
+fi
 require_student
 [ "${DB_PASSWORD:-change-me}" != change-me ] || die "DB_PASSWORD is not set. Run: make setup FORCE=1"
-say "✅ Docker $(command docker version -f '{{.Server.Version}}') on $(command docker version -f '{{.Server.Os}}/{{.Server.Arch}}'), Compose $(command docker compose version --short), crew name '$STUDENT'"
+say "✅ $docker_version, crew name '$STUDENT'"
 
 missing=""
 for i in $BASE_IMAGES; do have_image "$i" || missing="$missing $i"; done

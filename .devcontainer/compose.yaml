@@ -1,0 +1,37 @@
+# The dev container. This is NOT the compose.yaml you write in Quest 5: that one goes in the top folder.
+#
+#   lab      where you work: your editor and terminal open in here
+#   engine   a Docker of its own, so nothing you do in this lab touches the Docker on your laptop
+name: containers-from-scratch-lab
+
+services:
+  lab:
+    build: .
+    command: sleep infinity
+    init: true
+    network_mode: service:engine      # share one localhost, so `curl localhost:8000` finds what the engine publishes
+    volumes:
+      - ..:/workspace
+      - engine-socket:/run/lab
+    depends_on:
+      engine:
+        condition: service_healthy
+
+  engine:
+    image: docker:29-dind
+    # 2375 is the docker group's number in the Dockerfile. There is no network port: only the lab can reach this engine.
+    command: dockerd --host=unix:///run/lab/docker.sock --group=2375
+    privileged: true                  # running Docker inside a container needs this
+    volumes:
+      - ..:/workspace                 # same path as in the lab, so bind mounts work
+      - engine-socket:/run/lab
+      - engine-data:/var/lib/docker   # images and volumes survive a rebuild of the dev container
+    healthcheck:
+      test: ["CMD", "docker", "--host=unix:///run/lab/docker.sock", "info"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  engine-socket:
+  engine-data:

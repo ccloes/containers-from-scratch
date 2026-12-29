@@ -15,11 +15,19 @@ This lab needs **no cloud account, no student keys and no secrets**. Your prepar
 
 ### Why the images matter
 
-Docker Hub allows [100 downloads per six hours](https://docs.docker.com/docker-hub/usage/pulls/) for each internet address without a login (checked December 2026). A class behind one Wi-Fi shares one address, and each student needs four images. More than about 25 people starting from nothing will hit the limit, and the Wi-Fi may give up sooner. A free Docker account has its own allowance (`docker login`).
+Docker Hub allows [100 downloads per six hours](https://docs.docker.com/docker-hub/usage/pulls/) for each internet address without a login (checked December 2026). A class behind one Wi-Fi shares one address, and each student needs four images, plus three to build the dev container. About 14 people starting from nothing can hit the limit, and the Wi-Fi may give up sooner. A free Docker account has its own allowance (`docker login`).
 
 `make save-images` only saves images for your own machine's processor. If your class has both Intel/AMD laptops and Apple Silicon Macs, run it on one of each. Students load the file with `make images FROM=<file>`.
 
 `pip install` in Quests 2 and 3 still needs internet, but only for a few megabytes.
+
+### The dev container
+
+`.devcontainer/` gives everyone the same tools: a `lab` container to work in, and an `engine` container that runs a separate Docker for the quests. Good to know:
+
+* The engine is a *privileged* container, because Docker inside Docker needs that. Company policies may forbid it. Those students work directly on their machine, or in Codespaces.
+* Its images are separate from the laptop's, so `make images` has to run **inside** the dev container. To use a file from a USB stick there, copy it into the repo's `out/` folder first.
+* The dev container itself is a few hundred MB more to download, from Docker Hub and Ubuntu.
 
 ### Docker Desktop licensing
 
@@ -89,4 +97,5 @@ The checks accept other solutions than ours: any base image that makes `board:v2
 ## What has and hasn't been tested
 
 * **Tested on Linux (Intel/AMD, Docker 29):** all six quests and their checks, with `make test`.
-* **Not tested:** the macOS and Windows/WSL2 install steps, Apple Silicon, GitHub Codespaces, and the EC2 side quest. Try the ones your participants will use.
+* **Tested the same way inside the dev container:** started with the official `devcontainer` command line tool on Linux, as a user whose ID differs from the container's.
+* **Not tested:** VS Code's own window and port forwarding, the macOS and Windows/WSL2 install steps, Apple Silicon, GitHub Codespaces, and the EC2 side quest. Try the ones your participants will use.
